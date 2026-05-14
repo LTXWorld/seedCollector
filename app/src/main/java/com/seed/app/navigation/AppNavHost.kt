@@ -57,6 +57,7 @@ fun AppNavHost(
                 collectionRepository = container.collectionRepository,
                 syncRepository = container.syncRepository,
                 qrScannerGateway = container.qrScannerGateway,
+                qrCodeRepository = container.qrCodeRepository,
                 onBack = { navController.popBackStack() },
             )
         }

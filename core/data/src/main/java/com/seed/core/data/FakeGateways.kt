@@ -9,9 +9,12 @@ import com.seed.core.model.WeatherSnapshot
 import kotlinx.coroutines.delay
 
 class FakeQrScannerGateway : QrScannerGateway {
+    private var nextIndex = 1
+
     override suspend fun scanCode(): Result<String> {
         delay(120)
-        val code = "BAG-${System.currentTimeMillis().toString().takeLast(6)}"
+        val code = "BAG-${nextIndex.toString().padStart(6, '0')}"
+        nextIndex = if (nextIndex >= 10) 1 else nextIndex + 1
         return Result.success(code)
     }
 }

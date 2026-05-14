@@ -97,7 +97,9 @@ graph LR
 - `CollectionViewModel.addSample()`：
   - 调 `CollectionRepository.addSample(...)`
   - 成功后向同步队列加入 `BizType.SAMPLE`
-- `fillBagCodeByScan()`：调用 `QrScannerGateway.scanCode()`（当前 Fake 实现）
+- `fillBagCodeByScan()`：调用 `QrScannerGateway.scanCode()` 读取袋签，再通过 `QrCodeRepository.getLabel()` 校验二维码池状态
+- `addSample()`：保存带 `bagCode` 的样品草稿，并加入 `BizType.SAMPLE` 同步队列
+- `SyncRepository.syncAll()`：同步样品时通过 `QrCodeRepository.bindToSample()` 将二维码状态改为已绑定
 
 ### 5.3 轨迹流
 
@@ -147,11 +149,12 @@ graph LR
 ### 7.2 外部能力网关
 
 - `QrScannerGateway`
+- `QrCodeRepository`
 - `MediaGateway`
 - `WeatherGateway`
 - `AiIdentifyGateway`
 
-未来可在 `core:data` 中新增真实实现（HTTP API / Room / SDK），并在 `AppContainer` 替换绑定，不影响上层页面逻辑。
+未来可在 `core:data` 中新增真实实现（HTTP API / Room / SDK），并在 `AppContainer` 替换绑定，不影响上层页面逻辑。二维码池后端替换点是 `QrCodeRepository`，手机扫码 SDK 替换点是 `QrScannerGateway`。
 
 ---
 

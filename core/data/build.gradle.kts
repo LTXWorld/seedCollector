@@ -25,4 +25,6 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:contract"))
     implementation(libs.kotlinx.coroutines.core)
+
+    testImplementation(libs.junit)
 }
