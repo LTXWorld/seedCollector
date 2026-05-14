@@ -76,6 +76,18 @@ class InMemoryCollectionRepository : CollectionRepository {
         }
     }
 
+    override suspend fun findCollectionPoint(pointId: String): CollectionPointDraft? {
+        return mutex.withLock {
+            pointsState.value.values.flatten().firstOrNull { it.id == pointId }
+        }
+    }
+
+    override suspend fun findSample(sampleId: String): SampleDraft? {
+        return mutex.withLock {
+            samplesState.value.values.flatten().firstOrNull { it.id == sampleId }
+        }
+    }
+
     private fun newId(prefix: String): String {
         return "$prefix-${UUID.randomUUID().toString().take(8)}"
     }

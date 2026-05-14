@@ -5,10 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.seed.core.contract.AddSampleCommand
 import com.seed.core.contract.CollectionRepository
 import com.seed.core.contract.CreateCollectionPointCommand
+import com.seed.core.contract.QrCodeRepository
 import com.seed.core.contract.QrScannerGateway
 import com.seed.core.contract.SyncRepository
 import com.seed.core.model.BizType
 import com.seed.core.model.CollectionPointDraft
+import com.seed.core.model.QrCodeStatus
 import com.seed.core.model.SyncItem
 import com.seed.core.model.SyncState
 import java.util.UUID
@@ -42,6 +44,7 @@ class CollectionViewModel(
     private val collectionRepository: CollectionRepository,
     private val syncRepository: SyncRepository,
     private val qrScannerGateway: QrScannerGateway,
+    private val qrCodeRepository: QrCodeRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CollectionUiState(taskId = taskId))
@@ -211,9 +214,30 @@ class CollectionViewModel(
 
     fun fillBagCodeByScan() {
         viewModelScope.launch {
+            _uiState.update { it.copy(errorMessage = null, message = null) }
             qrScannerGateway.scanCode()
                 .onSuccess { code ->
-                    _uiState.update { it.copy(bagCode = code, message = "已读取袋签：$code") }
+                    qrCodeRepository.getLabel(code)
+                        .onSuccess { label ->
+                            when (label.status) {
+                                QrCodeStatus.UNUSED -> {
+                                    _uiState.update {
+                                        it.copy(bagCode = code, message = "袋签可用，已读取：$code")
+                                    }
+                                }
+                                QrCodeStatus.BOUND -> {
+                                    _uiState.update { it.copy(errorMessage = "该二维码已绑定样品，请更换袋签：$code") }
+                                }
+                                QrCodeStatus.VOIDED -> {
+                                    _uiState.update { it.copy(errorMessage = "该二维码已作废，请更换袋签：$code") }
+                                }
+                            }
+                        }
+                        .onFailure { throwable ->
+                            _uiState.update {
+                                it.copy(errorMessage = throwable.message ?: "二维码不在标签池中，请更换袋签")
+                            }
+                        }
                 }
                 .onFailure { throwable ->
                     _uiState.update {

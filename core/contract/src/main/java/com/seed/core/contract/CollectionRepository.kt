@@ -29,4 +29,8 @@ interface CollectionRepository {
     suspend fun createCollectionPoint(command: CreateCollectionPointCommand): CollectionPointDraft
 
     suspend fun addSample(command: AddSampleCommand): SampleDraft
+
+    suspend fun findCollectionPoint(pointId: String): CollectionPointDraft?
+
+    suspend fun findSample(sampleId: String): SampleDraft?
 }

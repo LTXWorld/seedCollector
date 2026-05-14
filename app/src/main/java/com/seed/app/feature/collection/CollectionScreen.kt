@@ -29,6 +29,7 @@ import com.seed.app.ui.components.ScreenSurface
 import com.seed.app.ui.components.SectionCard
 import com.seed.app.ui.components.StatusPill
 import com.seed.core.contract.CollectionRepository
+import com.seed.core.contract.QrCodeRepository
 import com.seed.core.contract.QrScannerGateway
 import com.seed.core.contract.SyncRepository
 import com.seed.core.model.CollectionPointDraft
@@ -39,6 +40,7 @@ fun CollectionScreen(
     collectionRepository: CollectionRepository,
     syncRepository: SyncRepository,
     qrScannerGateway: QrScannerGateway,
+    qrCodeRepository: QrCodeRepository,
     onBack: () -> Unit,
 ) {
     val viewModel: CollectionViewModel = viewModel(
@@ -49,6 +51,7 @@ fun CollectionScreen(
                 collectionRepository = collectionRepository,
                 syncRepository = syncRepository,
                 qrScannerGateway = qrScannerGateway,
+                qrCodeRepository = qrCodeRepository,
             )
         },
     )
@@ -166,7 +169,7 @@ fun CollectionScreen(
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         QuietButton(
-                            text = "模拟扫码",
+                            text = "扫码验签",
                             onClick = viewModel::fillBagCodeByScan,
                             enabled = !uiState.loading,
                         )
