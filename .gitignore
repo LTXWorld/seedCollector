@@ -1,0 +1,11 @@
+.DS_Store
+.gradle/
+/local.properties
+/.idea/
+/build/
+**/build/
+*.iml
+
+# Python（保留历史）
+__pycache__/
+*.py[cod]
